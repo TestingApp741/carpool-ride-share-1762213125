@@ -1,0 +1,18 @@
+{
+  "documents": [
+    {
+      "doc_id": "doc::f808c2fc3590d01fa3a2c957a1b39af149da9088",
+      "path": "data/github:240035765/d930a7c0/app.py",
+      "language": "py",
+      "text": "from flask import Flask, jsonify, send_from_directory, request\nfrom pathlib import Path\nimport argparse\nimport os\nimport socket\nimport random\n\napp = Flask(__name__)\n\n\n@app.route(\"/\")\ndef index():\n    base_dir = Path(__file__).resolve().parent\n    return send_from_directory(base_dir, \"test_index.html\")\n\n\n@app.route(\"/api/health\")\ndef health():\n    return jsonify({\"status\": \"ok\"})\n\n\ndef find_free_port():\n    # Try to find a free port by binding to port 0\n    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:\n        s.bind((\"\", 0))\n        return s.getsockname()[1]\n\n\ndef parse_args():\n    parser = argparse.ArgumentParser(description=\"Run Carpool Flask server\")\n    parser.add_argument(\n        \"--host\",\n        type=str,\n        default=\"0.0.0.0\",\n        help=\"Host to listen on (default: 0.0.0.0)\",\n    )\n    parser.add_argument(\n        \"--port\",\n        type=int,\n        default=None,\n        help=\"Port to listen on (default: env PREVIEW_SERVER_PORT or PORT or random free port)\",\n    )\n    return parser.parse_args()\n\n\nif __name__ == \"__main__\":\n    args = parse_args()\n\n    # Determine port precedence: CLI arg > PREVIEW_SERVER_PORT > PORT > random free port\n    port = (\n        args.port\n        or int(os.environ.get(\"PREVIEW_SERVER_PORT\", 0))\n        or int(os.environ.get(\"PORT\", 0))\n        or find_free_port()\n    )\n\n    app.run(host=args.host, port=port)",
+      "updated_at": "2025-11-03T23:38:27.693962+00:00"
+    },
+    {
+      "doc_id": "doc::55074de63c86737ee796062da6c6c35c4846ae30",
+      "path": "data/github:240035765/d930a7c0/test_index.html",
+      "language": "html",
+      "text": "<header>\n  <h1>Carpool Application Smoke Test</h1>\n</header>\n<main>\n  <section>\n    <p>This page verifies the basic availability and responsiveness of the Carpool app frontend and backend integration.</p>\n    <button id=\"check-backend\">Check Backend Status</button>\n    <div id=\"backend-status\" aria-live=\"polite\" style=\"margin-top:1em; font-weight:bold;\"></div>\n  </section>\n</main>\n<script>\n  document.getElementById('check-backend').addEventListener('click', async () => {\n    const statusEl = document.getElementById('backend-status');\n    statusEl.textContent = 'Checking backend status...';\n    try {\n      const response = await fetch('/api/health');\n      if (!response.ok) throw new Error(`HTTP ${response.status}`);\n      const data = await response.json();\n      if (data.status === 'ok') {\n        statusEl.textContent = 'Backend is reachable and healthy.';\n        statusEl.style.color = 'green';\n      } else {\n        statusEl.textContent = 'Backend responded but reported unhealthy status.';\n        statusEl.style.color = 'orange';\n      }\n    } catch (error) {\n      statusEl.textContent = `Backend check failed: ${error.message}`;\n      statusEl.style.color = 'red';\n    }\n  });\n</script>",
+      "updated_at": "2025-11-03T23:38:39.818779+00:00"
+    }
+  ]
+}

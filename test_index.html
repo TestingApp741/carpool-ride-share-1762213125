@@ -1,0 +1,31 @@
+<header>
+  <h1>Carpool Application Smoke Test</h1>
+</header>
+<main>
+  <section>
+    <p>This page verifies the basic availability and responsiveness of the Carpool app frontend and backend integration.</p>
+    <button id="check-backend">Check Backend Status</button>
+    <div id="backend-status" aria-live="polite" style="margin-top:1em; font-weight:bold;"></div>
+  </section>
+</main>
+<script>
+  document.getElementById('check-backend').addEventListener('click', async () => {
+    const statusEl = document.getElementById('backend-status');
+    statusEl.textContent = 'Checking backend status...';
+    try {
+      const response = await fetch('/api/health');
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data = await response.json();
+      if (data.status === 'ok') {
+        statusEl.textContent = 'Backend is reachable and healthy.';
+        statusEl.style.color = 'green';
+      } else {
+        statusEl.textContent = 'Backend responded but reported unhealthy status.';
+        statusEl.style.color = 'orange';
+      }
+    } catch (error) {
+      statusEl.textContent = `Backend check failed: ${error.message}`;
+      statusEl.style.color = 'red';
+    }
+  });
+</script>
